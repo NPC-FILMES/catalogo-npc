@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="NPC Filmes — catálogo de filmes direto da API do TMDB com filtros de gênero, ano, nota e sinopses completas.">
+
+  <title>NPC Filmes</title>
+
+  <!-- Ícones do projeto (Boxicons) -->
+  <script src="https://unpkg.com/boxicons@2.1.4/dist/boxicons.js"></script>
+  <!-- Estilo único do site -->
+  <link rel="stylesheet" href="./css/style.css">
+  <link rel="icon" href="./img/favicon.ico" type="ico">
+</head>
+<body>
+
+  <!-- ==================== CABEÇALHO / NAVEGAÇÃO ====================
+       Menu fixo (sticky). No celular o botão hambúrguer animado
+       (3 raios que viram um X) abre o menu com links em cascata. -->
+  <nav class="navbar">
+    <a href="#inicio" class="logo-container">
+      <img src="./img/logo.png" alt="Logo NPC Filmes" class="logo">
+    </a>
+
+    <!-- Botão hambúrguer animado (escondido no desktop) -->
+    <button class="menu-btn" id="menu-btn" type="button"
+            aria-label="Abrir menu" aria-expanded="false" aria-controls="nav-links">
+      <span></span>
+      <span></span>
+      <span></span>
+    </button>
+
+    <ul class="nav-links" id="nav-links">
+      <li style="--i:0"><a href="#inicio">Início</a></li>
+      <li style="--i:1"><a href="#catalogo">Catálogo</a></li>
+      <li style="--i:2"><a href="#curiosidades">Curiosidades</a></li>
+      <li style="--i:3"><a href="#sobre">Sobre</a></li>
+    </ul>
+  </nav>
+
+  <!-- ==================== HERO / APRESENTAÇÃO ====================
+       Fundo dinâmico: os backdrops (imagens de fundo) dos filmes
+       em destaque vêm da API do TMDB e trocam sozinhos. -->
+  <header class="hero" id="inicio">
+    <div class="hero-imagens" id="hero-imagens" aria-hidden="true"></div>
+    <div class="hero-sombra" aria-hidden="true"></div>
+
+    <div class="hero-conteudo">
+      <span class="hero-selo">Sétima arte em um só lugar</span>
+      <h1>NPC Filmes</h1>
+      <p>
+        Sinopses, notas e lançamentos direto da API do TMDB. Pesquise por título,
+        filtre por gênero, ano e nota, e descubra seu próximo filme.
+      </p>
+
+      <!-- Selo do filme em destaque (clique abre a sinopse dele) -->
+      <button class="hero-destaque" id="hero-destaque" type="button" hidden></button>
+
+      <div class="hero-botoes">
+        <a href="#catalogo" class="btn btn-primario">Explorar catálogo</a>
+        <a href="#curiosidades" class="btn btn-secundario">Curiosidades</a>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== CATÁLOGO ONLINE (API TMDB) ====================
+       Tudo que é exibido aqui vem da API: a busca, os filtros e os cards. -->
+  <section class="secao reveal" id="catalogo">
+    <h2 class="titulo-secao">EXPLORE O CATÁLOGO</h2>
+    <p class="subtitulo-secao">
+      Pesquise, filtre e ordene — os filmes chegam direto da API do TMDB.
+    </p>
+
+    <!-- ===== BARRA DE FILTROS =====
+         Cada select dispara a recarga da lista (ver js/script.js) -->
+    <div class="filtros" id="filtros">
+      <div class="campo campo-busca">
+        <box-icon name="search" color="#cc00ff"></box-icon>
+        <input type="search" id="search" placeholder="Pesquisar por título..." autocomplete="off">
+      </div>
+
+      <label class="campo">
+        <box-icon name="film" color="#cc00ff"></box-icon>
+        <select id="filtro-genero" aria-label="Filtrar por gênero">
+          <option value="">Todos os gêneros</option>
+          <!-- Opções preenchidas pela API /genre/movie/list -->
+        </select>
+      </label>
+
+      <label class="campo">
+        <box-icon name="calendar" color="#cc00ff"></box-icon>
+        <select id="filtro-ano" aria-label="Filtrar por ano">
+          <option value="">Qualquer ano</option>
+          <!-- Anos preenchidos pelo JavaScript -->
+        </select>
+      </label>
+
+      <label class="campo">
+        <box-icon name="star" color="#cc00ff"></box-icon>
+        <select id="filtro-nota" aria-label="Filtrar por nota mínima">
+          <option value="">Qualquer nota</option>
+          <option value="6">Nota 6 ou mais</option>
+          <option value="7">Nota 7 ou mais</option>
+          <option value="8">Nota 8 ou mais</option>
+          <option value="9">Nota 9 ou mais</option>
+        </select>
+      </label>
+
+      <label class="campo">
+        <box-icon name="filter-alt" color="#cc00ff"></box-icon>
+        <select id="filtro-ordenacao" aria-label="Ordenar filmes">
+          <option value="populares">Mais populares</option>
+          <option value="nota">Melhor avaliados</option>
+          <option value="recentes">Lançamentos recentes</option>
+          <option value="cartaz">Em cartaz agora</option>
+          <option value="breve">Próximos lançamentos</option>
+        </select>
+      </label>
+
+      <button type="button" class="btn btn-secundario btn-limpar" id="limpar-filtros">
+        <box-icon name="x" color="#fff"></box-icon> Limpar
+      </button>
+    </div>
+
+    <!-- Aviso mostrado quando a busca por título desativa alguns filtros -->
+    <p class="dica-filtros" id="dica-filtros" hidden>
+      Buscando por título: gênero, nota e ordenação ficam desativados (o ano continua valendo).
+    </p>
+
+    <!-- Aviso de carregamento (aparece enquanto a API responde) -->
+    <p id="status" class="status" hidden>Carregando filmes…</p>
+
+    <!-- Grade de filmes retornada pela API -->
+    <div id="movie-list" class="filmes-grid"></div>
+
+    <!-- Aviso de "nenhum resultado" -->
+    <p id="lista-vazia" class="lista-vazia" hidden>Nenhum filme encontrado. Tente outro filtro.</p>
+
+    <!-- Botão de paginação: busca a próxima página da API e anexa na grade -->
+    <div class="carregar-mais">
+      <button id="btn-mais" class="btn btn-primario" type="button" hidden>Carregar mais filmes</button>
+    </div>
+  </section>
+
+  <!-- ==================== MODAL DE SINOPSE ====================
+       Janela que abre por cima da página com a sinopse completa,
+       nota, duração e gêneros do filme escolhido. -->
+  <div class="modal-overlay" id="movie-details" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="movie-title">
+      <button class="modal-fechar" id="back-btn" type="button" aria-label="Fechar sinopse">
+        <box-icon name="x" color="#fff"></box-icon>
+      </button>
+
+      <img id="movie-poster" src="./img/logo.png" alt="Poster do filme">
+
+      <div class="modal-info">
+        <h2 id="movie-title"></h2>
+
+        <div class="modal-meta">
+          <span class="meta-item"><box-icon name="calendar" color="#cc00ff"></box-icon> <span id="movie-year"></span></span>
+          <span class="meta-item"><box-icon name="stopwatch" color="#cc00ff"></box-icon> <span id="movie-runtime"></span></span>
+          <span class="meta-item"><box-icon name="star" color="#cc00ff"></box-icon> <span id="movie-rating"></span></span>
+          <span class="meta-pill" id="movie-votes"></span>
+        </div>
+
+        <p class="modal-generos" id="movie-genres"></p>
+        <p id="movie-overview"></p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== CURIOSIDADES DE CINEMA ====================
+       Fatos interessantes sobre a história do cinema. -->
+  <section class="secao reveal" id="curiosidades">
+    <h2 class="titulo-secao">CURIOSIDADES DE CINEMA</h2>
+    <p class="subtitulo-secao">Fatos para impressionar na próxima conversa sobre filmes.</p>
+
+    <div class="curiosidades-grid">
+      <article class="curiosidade-card">
+        <box-icon name="bulb" color="#cc00ff" size="32px"></box-icon>
+        <p><strong>Toy Story (1995)</strong> foi o primeiro longa-metragem feito inteiramente em computação gráfica.</p>
+      </article>
+      <article class="curiosidade-card">
+        <box-icon name="bulb" color="#cc00ff" size="32px"></box-icon>
+        <p><strong>Titanic (1997)</strong> e <strong>O Senhor dos Anéis: O Retorno do Rei (2003)</strong> venceram 11 Oscars cada.</p>
+      </article>
+      <article class="curiosidade-card">
+        <box-icon name="bulb" color="#cc00ff" size="32px"></box-icon>
+        <p>Em <strong>Psicose (1960)</strong>, Hitchcock usou xarope de chocolate em vez de sangue na cena da ducha.</p>
+      </article>
+      <article class="curiosidade-card">
+        <box-icon name="bulb" color="#cc00ff" size="32px"></box-icon>
+        <p><strong>Avatar (2009)</strong>, de James Cameron, é o filme de maior bilheteria da história (cerca de US$ 2,9 bilhões).</p>
+      </article>
+      <article class="curiosidade-card">
+        <box-icon name="bulb" color="#cc00ff" size="32px"></box-icon>
+        <p>A primeira premiação do <strong>Oscar</strong>, em 1929, durou apenas 15 minutos.</p>
+      </article>
+      <article class="curiosidade-card">
+        <box-icon name="bulb" color="#cc00ff" size="32px"></box-icon>
+        <p><strong>Walt Disney</strong> é o maior vencedor da história do Oscar, com 22 estatuetas.</p>
+      </article>
+    </div>
+  </section>
+
+  <!-- ==================== SOBRE O PROJETO ====================
+       Texto institucional do projeto. -->
+  <section class="secao reveal" id="sobre">
+    <h2 class="titulo-secao">SOBRE O NPC FILMES</h2>
+
+    <div class="sobre-caixa">
+      <p class="justificado">
+        O NPC Filmes é um projeto desenvolvido por estudantes do Instituto Federal Goiano – Campus Posse,
+        com o objetivo de criar uma plataforma moderna e envolvente para os amantes de cinema. O site
+        apresenta um catálogo completo com dados atualizados da TMDB, filtros inteligentes e sinopses
+        detalhadas, além de uma interface amigável e responsiva.
+      </p>
+      <p class="justificado">
+        <strong>Importante:</strong> o NPC Filmes é uma plataforma dedicada exclusivamente à informação e
+        curadoria de conteúdo cinematográfico. <strong>Não realizamos a transmissão ou disponibilização de
+        filmes para visualização.</strong> Nosso foco é enriquecer sua paixão pelo cinema com dados
+        atualizados, curiosidades e análises.
+      </p>
+      <p class="justificado">
+        Aqui você encontra tudo sobre o fascinante universo dos filmes, desde os bastidores das produções
+        até análises críticas e tendências da indústria. Nosso compromisso é ser sua fonte confiável sobre
+        o que há de mais interessante no mundo cinematográfico, sempre com paixão pela sétima arte.
+      </p>
+    </div>
+  </section>
+
+  <!-- ==================== RODAPÉ ====================
+       Links rápidos, frase de cinema rotativa, redes sociais
+       e crédito da API usada pelo site. -->
+  <footer class="footer">
+    <img src="./img/logo.png" alt="Logo NPC Filmes" class="footer-logo">
+
+    <p class="footer-texto">
+      Seu portal de sinopses: descubra do que trata cada filme, confira as notas
+      e escolha seu próximo clássico ou lançamento.
+    </p>
+
+    <!-- Frase de cinema que muda sozinha a cada poucos segundos (JS) -->
+    <p class="frase-cinema" id="frase-cinema">"Antes do play, comece pela sinopse."</p>
+
+    <!-- Links rápidos de navegação interna -->
+    <ul class="footer-links">
+      <li><a href="#catalogo">Catálogo</a></li>
+      <li><a href="#curiosidades">Curiosidades</a></li>
+      <li><a href="#sobre">Sobre</a></li>
+    </ul>
+
+    <!-- Redes sociais do projeto -->
+    <div class="social-icons">
+      <a href="https://wa.link/8v2klg" target="_blank" aria-label="WhatsApp"><box-icon type="logo" name="whatsapp" size="40px" color="#25D366"></box-icon></a>
+      <a href="https://www.tiktok.com" target="_blank" aria-label="TikTok"><box-icon type="logo" name="tiktok" size="40px" color="#fff"></box-icon></a>
+      <a href="https://www.instagram.com" target="_blank" aria-label="Instagram"><box-icon type="logo" name="instagram" size="40px" color="#E1306C"></box-icon></a>
+      <a href="https://www.facebook.com" target="_blank" aria-label="Facebook"><box-icon type="logo" name="facebook" size="40px" color="#3b5998"></box-icon></a>
+      <a href="https://www.youtube.com" target="_blank" aria-label="YouTube"><box-icon type="logo" name="youtube" size="40px" color="#FF0000"></box-icon></a>
+    </div>
+
+    <p class="footer-credito">
+      Dados de filmes fornecidos por
+      <a href="https://www.themoviedb.org/" target="_blank" rel="noopener">TMDB</a>
+      — este projeto não é endossado ou certificado pela TMDB.
+    </p>
+    <p class="copyright">© 2025 NPC Filmes • Todos os direitos reservados</p>
+  </footer>
+
+  <!-- Script único do site: API TMDB + filtros + interface -->
+  <script src="./js/script.js"></script>
+</body>
+</html>

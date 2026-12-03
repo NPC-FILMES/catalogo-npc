@@ -1,0 +1,939 @@
+/* =========================================================
+   NPC FILMES — style.css (arquivo de estilo único do site)
+
+   PALETA DE CORES DO PROJETO (mantida do original):
+   --roxo        #9900ff  (cor principal)
+   --roxo-escuro #4a008f  (hover dos botões)
+   --roxo-medio  #8503db  (botões do menu)
+   --roxo-claro  #cc00ff  (destaques / títulos)
+   fundo         #1e1e2f • #260c38 • #2c003e
+   cards         #2c2c2c • #1b1a1a
+   ========================================================= */
+
+/* Fonte do projeto */
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap');
+
+/* ---------- 1. VARIÁVEIS DE CORES ---------- */
+:root {
+  --roxo: #9900ff;
+  --roxo-escuro: #4a008f;
+  --roxo-medio: #8503db;
+  --roxo-claro: #cc00ff;
+  --fundo-1: #1e1e2f;
+  --fundo-2: #260c38;
+  --fundo-3: #2c003e;
+  --card: #2c2c2c;
+  --card-escuro: #1b1a1a;
+  --texto: #e0e0e0;
+  --branco: #fff;
+  --vidro: rgba(12, 6, 24, 0.72);   /* fundo translúcido dos painéis */
+  --borda-roxo: rgba(153, 0, 255, 0.45);
+}
+
+/* ---------- 2. RESET E BASE ---------- */
+* {
+  box-sizing: border-box;
+}
+
+/* Rolagem suave ao clicar nos links do menu (âncoras) */
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 90px; /* desconta a altura do menu fixo */
+}
+
+body {
+  margin: 0;
+  font-family: 'Poppins', sans-serif;
+  color: var(--texto);
+  color-scheme: dark; /* deixa a rolagem e os campos nativos no escuro */
+  /* Fundo em gradiente roxo com animação lenta */
+  background: linear-gradient(var(--fundo-1), var(--fundo-2), var(--fundo-3), var(--fundo-1));
+  background-size: 400% 400%;
+  animation: fundoAnimado 15s ease infinite alternate;
+}
+
+@keyframes fundoAnimado {
+  from { background-position: 0% 50%; }
+  to   { background-position: 100% 50%; }
+}
+
+/* Elementos com o atributo hidden ficam sempre ocultos */
+[hidden] {
+  display: none !important;
+}
+
+img {
+  max-width: 100%;
+}
+
+/* ---------- 3. MENU DE NAVEGAÇÃO ---------- */
+.navbar {
+  position: sticky;      /* menu grudado no topo ao rolar a página */
+  top: 0;
+  z-index: 1000;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 24px;
+  background: rgba(0, 0, 0, 0.85);
+  backdrop-filter: blur(12px);
+  border-bottom: 2px solid var(--roxo);
+  box-shadow: 0 4px 24px rgba(153, 0, 255, 0.25);
+}
+
+.logo {
+  display: block;
+  height: 48px;
+  padding: 8px;
+  background: var(--branco);
+  border-radius: 10px;
+}
+
+.nav-links {
+  display: flex;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.nav-links a {
+  display: block;
+  padding: 9px 16px;
+  color: #efe6fb;
+  font-size: 15px;
+  text-decoration: none;
+  border-radius: 10px;
+  transition: background 0.3s ease, color 0.3s ease, box-shadow 0.3s ease;
+}
+
+.nav-links a:hover {
+  color: var(--branco);
+  background: rgba(153, 0, 255, 0.22);
+  box-shadow: 0 0 16px rgba(153, 0, 255, 0.35);
+}
+
+/* Botão hambúrguer: 3 raios que viram um X quando o menu abre.
+   Fica escondido no desktop e aparece junto com o menu retrátil. */
+.menu-btn {
+  display: none;
+  flex-direction: column;
+  justify-content: center;
+  gap: 6px;
+  width: 46px;
+  height: 46px;
+  padding: 9px;
+  background: rgba(153, 0, 255, 0.15);
+  border: 1px solid var(--roxo);
+  border-radius: 12px;
+  cursor: pointer;
+  transition: background 0.3s ease, box-shadow 0.3s ease;
+}
+
+.menu-btn:hover {
+  background: rgba(153, 0, 255, 0.3);
+  box-shadow: 0 0 16px rgba(153, 0, 255, 0.45);
+}
+
+.menu-btn span {
+  display: block;
+  width: 100%;
+  height: 3px;
+  background: var(--branco);
+  border-radius: 3px;
+  transition: transform 0.35s ease, opacity 0.25s ease;
+}
+
+/* Animação do X (estado aberto) */
+.menu-btn.aberto span:nth-child(1) { transform: translateY(9px) rotate(45deg); }
+.menu-btn.aberto span:nth-child(2) { opacity: 0; transform: scaleX(0.2); }
+.menu-btn.aberto span:nth-child(3) { transform: translateY(-9px) rotate(-45deg); }
+
+/* ---------- 4. HERO (APRESENTAÇÃO) ---------- */
+.hero {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 72vh;
+  padding: 90px 20px;
+  text-align: center;
+  overflow: hidden;
+  border-bottom: 1px solid rgba(153, 0, 255, 0.35);
+}
+
+/* Camada com as imagens de fundo da API (fade ao trocar) */
+.hero-imagens {
+  position: absolute;
+  inset: 0;
+  background-size: cover;
+  background-position: center top;
+  opacity: 0;
+  transition: opacity 1s ease;
+}
+
+.hero-imagens.visivel {
+  opacity: 0.6;
+}
+
+/* Camada de sombra para o texto ficar legível sobre as imagens */
+.hero-sombra {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(circle at 50% 20%, rgba(153, 0, 255, 0.3), transparent 60%),
+    linear-gradient(to bottom, rgba(30, 30, 47, 0.72), rgba(38, 12, 56, 0.92) 75%, var(--fundo-1));
+}
+
+.hero-conteudo {
+  position: relative;
+  z-index: 2;
+  max-width: 720px;
+}
+
+.hero-selo {
+  display: inline-block;
+  padding: 6px 16px;
+  color: var(--roxo-claro);
+  font-size: 13px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  background: rgba(0, 0, 0, 0.45);
+  border: 1px solid var(--roxo);
+  border-radius: 999px;
+}
+
+.hero h1 {
+  margin: 18px 0 10px;
+  color: var(--branco);
+  /* clamp() deixa o título responsivo sem precisar de muitas media queries */
+  font-size: clamp(2.2rem, 7vw, 3.8rem);
+  text-shadow: 0 0 30px rgba(153, 0, 255, 0.7);
+}
+
+.hero p {
+  max-width: 640px;
+  margin: 0 auto;
+  color: rgba(255, 255, 255, 0.88);
+  font-size: clamp(1rem, 2.5vw, 1.15rem);
+  line-height: 1.6;
+}
+
+/* Selo do filme em destaque (botão que abre a sinopse) */
+.hero-destaque {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 22px;
+  padding: 9px 18px;
+  font-family: inherit;
+  font-size: 13.5px;
+  color: var(--branco);
+  background: rgba(0, 0, 0, 0.6);
+  border: 1px solid rgba(153, 0, 255, 0.6);
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background 0.3s ease, transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.hero-destaque:hover {
+  background: rgba(153, 0, 255, 0.35);
+  transform: translateY(-2px);
+  box-shadow: 0 0 18px rgba(153, 0, 255, 0.5);
+}
+
+.hero-botoes {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 15px;
+  margin-top: 30px;
+}
+
+/* ---------- 5. BOTÕES (reaproveitados em várias seções) ---------- */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 12px 26px;
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  text-decoration: none;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: 0.3s ease;
+}
+
+.btn-primario {
+  color: var(--branco);
+  background: linear-gradient(135deg, var(--roxo), var(--roxo-escuro));
+  border: none;
+  box-shadow: 0 0 16px rgba(153, 0, 255, 0.45);
+}
+
+.btn-primario:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 6px 22px rgba(153, 0, 255, 0.6);
+}
+
+.btn-secundario {
+  color: var(--branco);
+  background: rgba(0, 0, 0, 0.35);
+  border: 2px solid var(--roxo);
+}
+
+.btn-secundario:hover {
+  background: rgba(153, 0, 255, 0.22);
+  transform: translateY(-3px);
+}
+
+/* ---------- 6. SEÇÕES E TÍTULOS ---------- */
+.secao {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 60px 20px;
+  text-align: center;
+}
+
+.titulo-secao {
+  position: relative;
+  display: inline-block;
+  margin: 0 0 8px;
+  padding-bottom: 12px;
+  color: var(--branco);
+  font-size: clamp(1.5rem, 4vw, 2rem);
+}
+
+/* Sublinhado em degradê roxo embaixo de cada título */
+.titulo-secao::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  transform: translateX(-50%);
+  width: 70px;
+  height: 3px;
+  background: linear-gradient(90deg, var(--roxo), var(--roxo-claro));
+  border-radius: 3px;
+}
+
+.subtitulo-secao {
+  max-width: 640px;
+  margin: 0 auto;
+  color: rgba(255, 255, 255, 0.7);
+  font-size: 15px;
+}
+
+/* ---------- 7. BARRA DE FILTROS ---------- */
+.filtros {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: stretch;
+  gap: 12px;
+  max-width: 980px;
+  margin: 32px auto 0;
+  padding: 16px;
+  background: var(--vidro);
+  border: 1px solid var(--borda-roxo);
+  border-radius: 18px;
+  backdrop-filter: blur(10px);
+  box-shadow: 0 0 34px rgba(153, 0, 255, 0.18);
+}
+
+/* Cada campo (busca ou select) tem o mesmo estilo de "pílula escura" */
+.campo {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 1 1 190px;
+  min-height: 48px;
+  padding: 0 14px;
+  background: rgba(0, 0, 0, 0.45);
+  border: 1px solid rgba(153, 0, 255, 0.35);
+  border-radius: 12px;
+  transition: border-color 0.3s ease, box-shadow 0.3s ease;
+}
+
+.campo:focus-within {
+  border-color: var(--roxo);
+  box-shadow: 0 0 14px rgba(153, 0, 255, 0.4);
+}
+
+.campo input,
+.campo select {
+  flex: 1;
+  min-width: 0;
+  padding: 13px 0;
+  color: var(--texto);
+  font-size: 14px;
+  font-family: inherit;
+  background: transparent;
+  border: none;
+  outline: none;
+}
+
+.campo-busca {
+  flex: 2 1 260px;
+}
+
+.campo select {
+  cursor: pointer;
+  appearance: none;                 /* remove a seta nativa do select */
+  padding-right: 24px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23cc00ff' stroke-width='2' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 2px center;
+}
+
+.campo select option {
+  color: var(--branco);
+  background: var(--card-escuro);
+}
+
+/* Estado desativado (usado durante a busca por título) */
+.campo.desativado {
+  opacity: 0.4;
+  pointer-events: none;
+}
+
+.btn-limpar {
+  flex: 0 0 auto;
+  padding: 12px 20px;
+}
+
+.dica-filtros {
+  max-width: 640px;
+  margin: 14px auto 0;
+  color: var(--roxo-claro);
+  font-size: 13px;
+}
+
+/* ---------- 8. GRADE DE FILMES (cards da API) ---------- */
+.status {
+  margin: 22px 0 0;
+  color: var(--roxo-claro);
+  font-size: 14px;
+}
+
+.lista-vazia {
+  margin-top: 26px;
+  color: rgba(255, 255, 255, 0.75);
+}
+
+.filmes-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(180px, 100%), 1fr));
+  gap: 22px;
+  margin-top: 30px;
+}
+
+.filme-item {
+  position: relative;
+  text-align: left;
+  background: var(--card);
+  border: 1px solid rgba(153, 0, 255, 0.3);
+  border-radius: 14px;
+  overflow: hidden;
+  cursor: pointer;
+  transition: transform 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease;
+}
+
+.filme-item:hover {
+  transform: translateY(-8px);
+  border-color: var(--roxo);
+  box-shadow: 0 14px 30px rgba(0, 0, 0, 0.5), 0 0 24px rgba(153, 0, 255, 0.4);
+}
+
+.filme-poster {
+  position: relative;
+  overflow: hidden;
+}
+
+/* aspect-ratio mantém o formato de pôster em qualquer tela */
+.filme-poster img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 2 / 3;
+  object-fit: cover;
+  transition: transform 0.4s ease;
+}
+
+.filme-item:hover .filme-poster img {
+  transform: scale(1.07);
+}
+
+/* Camada "Ver sinopse" que aparece sobre o pôster no hover */
+.filme-hover {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  color: var(--branco);
+  font-size: 14px;
+  background: rgba(74, 0, 143, 0.75);
+  backdrop-filter: blur(3px);
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.filme-item:hover .filme-hover {
+  opacity: 1;
+}
+
+.filme-item-info {
+  padding: 12px 14px;
+}
+
+.filme-item h3 {
+  margin: 0;
+  color: var(--branco);
+  font-size: 14px;
+  line-height: 1.35;
+}
+
+.filme-meta {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 6px;
+  color: rgba(255, 255, 255, 0.6);
+  font-size: 12.5px;
+}
+
+.nota {
+  color: var(--roxo-claro);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.carregar-mais {
+  margin-top: 34px;
+}
+
+/* ---------- 9. MODAL DE SINOPSE (janela sobre a página) ---------- */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 2000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(5, 2, 10, 0.82);
+  backdrop-filter: blur(6px);
+  animation: modalFade 0.25s ease;
+}
+
+.modal {
+  position: relative;
+  display: flex;
+  gap: 26px;
+  width: min(860px, 100%);
+  max-height: 90vh;
+  padding: 30px;
+  overflow-y: auto;
+  background: linear-gradient(160deg, #2a1a3d, var(--card-escuro));
+  border: 1px solid rgba(153, 0, 255, 0.55);
+  border-radius: 20px;
+  box-shadow: 0 0 60px rgba(153, 0, 255, 0.4);
+  animation: modalSubir 0.3s ease;
+}
+
+@keyframes modalFade {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+@keyframes modalSubir {
+  from { opacity: 0; transform: translateY(26px) scale(0.97); }
+  to   { opacity: 1; transform: none; }
+}
+
+.modal > img {
+  width: 250px;
+  flex-shrink: 0;
+  border-radius: 12px;
+  box-shadow: 0 0 24px rgba(153, 0, 255, 0.35);
+}
+
+.modal-fechar {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  background: rgba(153, 0, 255, 0.22);
+  border: 1px solid var(--roxo);
+  border-radius: 50%;
+  cursor: pointer;
+  transition: transform 0.3s ease, background 0.3s ease;
+}
+
+.modal-fechar:hover {
+  background: var(--roxo);
+  transform: rotate(90deg);
+}
+
+.modal-info {
+  text-align: left;
+}
+
+.modal-info h2 {
+  margin: 0 44px 14px 0;
+  color: var(--branco);
+  font-size: clamp(1.3rem, 3vw, 1.7rem);
+}
+
+.modal-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.meta-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  color: var(--texto);
+  font-size: 13.5px;
+  background: rgba(0, 0, 0, 0.4);
+  border: 1px solid rgba(153, 0, 255, 0.35);
+  border-radius: 999px;
+}
+
+.meta-pill {
+  padding: 6px 12px;
+  color: var(--roxo-claro);
+  font-size: 13.5px;
+  background: rgba(153, 0, 255, 0.15);
+  border: 1px solid rgba(153, 0, 255, 0.35);
+  border-radius: 999px;
+}
+
+.modal-generos {
+  display: inline-block;
+  margin: 0 0 14px;
+  padding: 6px 14px;
+  color: var(--branco);
+  font-size: 13px;
+  background: rgba(153, 0, 255, 0.2);
+  border-radius: 999px;
+}
+
+.modal-info p {
+  color: var(--texto);
+  font-size: 15px;
+  line-height: 1.7;
+}
+
+/* ---------- 10. CURIOSIDADES DE CINEMA ---------- */
+.curiosidades-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr));
+  gap: 20px;
+  margin-top: 34px;
+}
+
+.curiosidade-card {
+  display: flex;
+  gap: 14px;
+  align-items: flex-start;
+  padding: 20px;
+  text-align: left;
+  background: var(--card);
+  border-left: 4px solid var(--roxo);
+  border-radius: 10px;
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.curiosidade-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 0 18px rgba(153, 0, 255, 0.3);
+}
+
+.curiosidade-card p {
+  margin: 0;
+  color: var(--texto);
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.curiosidade-card strong {
+  color: var(--branco);
+}
+
+/* ---------- 11. SOBRE O PROJETO ---------- */
+.sobre-caixa {
+  padding: 30px;
+  margin-top: 30px;
+  background: linear-gradient(to right, var(--roxo), var(--roxo-escuro));
+  border-radius: 14px;
+  box-shadow: 0 0 24px rgba(153, 0, 255, 0.4);
+}
+
+.sobre-caixa p {
+  color: var(--branco);
+  font-size: 15px;
+  line-height: 1.7;
+}
+
+.sobre-caixa p + p {
+  margin-top: 16px;
+}
+
+.justificado {
+  text-align: justify;
+}
+
+/* ---------- 12. RODAPÉ ---------- */
+.footer {
+  padding: 42px 20px 30px;
+  margin-top: 40px;
+  text-align: center;
+  background: #1e1e1e;
+  border-top: 4px solid var(--roxo);
+}
+
+.footer-logo {
+  height: 46px;
+  padding: 6px;
+  background: var(--branco);
+  border-radius: 10px;
+}
+
+.footer-texto {
+  max-width: 520px;
+  margin: 14px auto;
+  color: #bbb;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+/* Frase de cinema que troca sozinha (controlada pelo JavaScript) */
+.frase-cinema {
+  max-width: 560px;
+  margin: 18px auto;
+  color: var(--roxo-claro);
+  font-size: 15px;
+  font-style: italic;
+  transition: opacity 0.4s ease;
+}
+
+.frase-cinema.trocando {
+  opacity: 0;
+}
+
+.footer-links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px 22px;
+  padding: 0;
+  margin: 20px 0;
+  list-style: none;
+}
+
+.footer-links a {
+  color: #ccc;
+  font-size: 14px;
+  text-decoration: none;
+  transition: color 0.3s ease;
+}
+
+.footer-links a:hover {
+  color: var(--roxo-claro);
+}
+
+.social-icons {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 16px;
+  margin: 18px 0;
+}
+
+.social-icons a {
+  display: inline-flex;
+  transition: transform 0.3s ease;
+}
+
+.social-icons a:hover {
+  transform: scale(1.15);
+}
+
+.footer-credito {
+  margin: 6px 0;
+  color: #888;
+  font-size: 12px;
+}
+
+.footer-credito a {
+  color: var(--roxo-claro);
+}
+
+.copyright {
+  margin-top: 10px;
+  color: #999;
+  font-size: 13px;
+}
+
+/* ---------- 13. ANIMAÇÃO DE ENTRADA AO ROLAR ----------
+   As seções aparecem suavemente quando entram na tela */
+.reveal {
+  opacity: 0;
+  transform: translateY(24px);
+  transition: opacity 0.6s ease, transform 0.6s ease;
+}
+
+.reveal.visivel {
+  opacity: 1;
+  transform: none;
+}
+
+/* Respeita usuários que preferem menos animação */
+@media (prefers-reduced-motion: reduce) {
+  .reveal {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+
+  body {
+    animation: none;
+  }
+}
+
+/* ---------- 14. RESPONSIVIDADE ---------- */
+@media (max-width: 768px) {
+  /* No celular o hambúrguer aparece no lugar do menu fixo */
+  .menu-btn {
+    display: flex;
+  }
+
+  /* Menu retrátil: começa fechado (escondido e deslocado para cima) */
+  .nav-links {
+    flex-direction: column;
+    gap: 6px;
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    padding: 14px 20px 20px;
+    background: rgba(0, 0, 0, 0.96);
+    backdrop-filter: blur(14px);
+    border-bottom: 1px solid var(--roxo);
+    box-shadow: 0 22px 34px rgba(0, 0, 0, 0.55);
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(-14px);
+    transition: opacity 0.3s ease, transform 0.3s ease, visibility 0.3s;
+  }
+
+  /* Abre o menu com animação */
+  .nav-links.aberto {
+    opacity: 1;
+    visibility: visible;
+    transform: none;
+  }
+
+  /* Links entram em cascata (atraso baseado na variável --i) */
+  .nav-links li {
+    opacity: 0;
+    transform: translateY(-10px);
+    transition: opacity 0.35s ease, transform 0.35s ease;
+  }
+
+  .nav-links.aberto li {
+    opacity: 1;
+    transform: none;
+    transition-delay: calc(var(--i, 0) * 70ms + 90ms);
+  }
+
+  .nav-links a {
+    text-align: center;
+    padding: 13px;
+    font-size: 16px;
+  }
+
+  .hero {
+    min-height: 64vh;
+    padding: 64px 18px;
+  }
+
+  /* Filtros empilhados em coluna única */
+  .filtros {
+    padding: 14px;
+    gap: 10px;
+  }
+
+  .campo {
+    flex: 1 1 100%;
+  }
+
+  .btn-limpar {
+    flex: 1 1 100%;
+  }
+
+  /* Sinopse completa empilhada (poster em cima, texto embaixo) */
+  .modal {
+    flex-direction: column;
+    gap: 18px;
+    padding: 22px;
+  }
+
+  .modal > img {
+    width: 60%;
+    max-width: 230px;
+    margin: 10px auto 0;
+  }
+
+  .modal-info {
+    text-align: center;
+  }
+
+  .modal-info h2 {
+    margin-right: 0;
+  }
+
+  .modal-meta {
+    justify-content: center;
+  }
+}
+
+@media (max-width: 480px) {
+  .navbar {
+    padding: 10px 14px;
+  }
+
+  .logo {
+    height: 40px;
+  }
+
+  .hero h1 {
+    font-size: 2rem;
+  }
+
+  /* Dois pôsteres por linha no celular */
+  .filmes-grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 14px;
+  }
+
+  .filme-item h3 {
+    font-size: 13px;
+  }
+
+  .secao {
+    padding: 48px 16px;
+  }
+}
